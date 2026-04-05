@@ -1,0 +1,25 @@
+{
+  "name": "police_station_hierarchy_management_system-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shri-222/Police_Station_Hierarchy_Management_System-Backend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Shri-222/Police_Station_Hierarchy_Management_System-Backend/issues"
+  },
+  "homepage": "https://github.com/Shri-222/Police_Station_Hierarchy_Management_System-Backend#readme",
+  "dependencies": {
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
+    "mongoose": "^9.4.1"
+  }
+}
