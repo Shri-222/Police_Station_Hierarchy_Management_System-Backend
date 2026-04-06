@@ -9,7 +9,7 @@ const app = express();
 
 // Middleware
 app.use(express.json());
-app.use(cors());
+app.use(cors()); // Enable CORS for all routes
 
 // Database Connection
 mongoose.connect(process.env.MONGODB_URI)
@@ -20,10 +20,16 @@ mongoose.connect(process.env.MONGODB_URI)
 app.use('/api/auth', authRoutes);
 app.use('/api/data', unitRoutes);
 
-// Basic Error Handling
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).send({ message: 'Something went wrong!' });
+
+  if (res.headersSent) {
+    return next(err);
+  }
+  return res.status(500).json({ 
+    message: "Internal Server Error", 
+    error: err.message 
+  });
 });
 
 const PORT = process.env.PORT || 5000;

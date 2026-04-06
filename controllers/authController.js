@@ -15,9 +15,12 @@ const login = async (req, res) => {
       { expiresIn: '1d' }
     );
 
-    res.json({ token, unitId: user.unitId });
+    return res.json({ token, unitId: user.unitId });
+
+    // console.log("User logged in:", { email: user.email, unitId: user.unitId });
+
   } catch (error) {
-    res.status(500).json({ message: "Server error" });
+    return res.status(500).json({ message: "Server error" });
   }
 };
 

@@ -21,6 +21,7 @@
   "homepage": "https://github.com/Shri-222/Police_Station_Hierarchy_Management_System-Backend#readme",
   "dependencies": {
     "cors": "^2.8.6",
+    "csv-parse": "^6.2.1",
     "csv-parser": "^3.2.0",
     "dotenv": "^17.4.0",
     "express": "^5.2.1",

@@ -5,7 +5,7 @@ const unitSchema = new mongoose.Schema({
   level: { 
     type: String, 
     required: true, 
-    enum: ['Zone', 'Range', 'District', 'Circle', 'Station'] 
+    trim: true
   },
   parentId: { 
     type: mongoose.Schema.Types.ObjectId, 
