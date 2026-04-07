@@ -3,76 +3,99 @@ import Unit from '../models/Unit.js';
 import mongoose from 'mongoose';
 
 export const getHierarchyForUser = async (unitId) => {
-  try {
-    const rootId = new mongoose.Types.ObjectId(unitId);
-
-    const results = await Unit.aggregate([
-      { $match: { _id: rootId } },
-      {
-        $graphLookup: {
-          from: 'units',
-          startWith: '$_id',
-          connectFromField: '_id',
-          connectToField: 'parentId',
-          as: 'descendants'
-        }
-      }
-    ]);
-
-    if (!results || results.length === 0) {
-      console.log("No units found for ID:", unitId);
-      return null;
-    }
-
-    const rootNode = results[0];
-    const descendants = rootNode.descendants || [];
-
-    const allUnits = [rootNode, ...descendants];
-
-    const idMap = {};
-    const targetIdStr = String(unitId);
-
-    allUnits.forEach(unit => {
-      if (unit && unit._id) {
-        const idStr = String(unit._id);
-        idMap[idStr] = {
-          _id: idStr,
-          name: unit.name,
-          level: unit.level,
-          parentId: unit.parentId ? String(unit.parentId) : null,
-          children: []
-        };
-      }
-    });
-
-    let tree = null;
-
-    Object.values(idMap).forEach(mappedUnit => {
-      const parentIdStr = mappedUnit.parentId;
-
-      if (parentIdStr && idMap[parentIdStr]) {
-        idMap[parentIdStr].children.push(mappedUnit);
-      }
-
-      if (mappedUnit._id === targetIdStr) {
-        tree = mappedUnit;
-      }
-    });
-
-    return tree;
-  } catch (error) {
-    console.error("Hierarchy logic error:", error);
-    throw error;
+  if (!mongoose.Types.ObjectId.isValid(unitId)) {
+    throw new Error("Invalid unit ID");
   }
+
+  const rootId = new mongoose.Types.ObjectId(unitId);
+
+  const results = await Unit.aggregate([
+    { $match: { _id: rootId } },
+    {
+      $graphLookup: {
+        from: 'units',
+        startWith: '$_id',
+        connectFromField: '_id',
+        connectToField: 'parentId',
+        as: 'descendants'
+      }
+    }
+  ]);
+
+  if (!results.length) return null;
+
+  const rootNode = results[0];
+  const allUnits = [rootNode, ...(rootNode.descendants || [])];
+
+  const idMap = {};
+
+  allUnits.forEach(unit => {
+    const id = String(unit._id);
+    idMap[id] = {
+      _id: id,
+      name: unit.name,
+      level: unit.level,
+      parentId: unit.parentId ? String(unit.parentId) : null,
+      children: []
+    };
+  });
+
+  let tree = null;
+
+  Object.values(idMap).forEach(unit => {
+    if (unit.parentId && idMap[unit.parentId]) {
+      idMap[unit.parentId].children.push(unit);
+    }
+    if (unit._id === String(unitId)) {
+      tree = unit;
+    }
+  });
+
+  return tree;
 };
 
-export const createUnit = async (data) => await unitRepo.create(data);
-export const updateUnit = async (id, data) => await unitRepo.update(id, data);
-export const deleteUnit = async (id) => {
-  // Logic: Check if the unit has children before deleting to maintain integrity
-  const children = await Unit.findOne({ parentId: id });
-  if (children) {
-    throw new Error("Cannot delete a unit that has sub-units (descendants).");
+
+// CREATE UNIT
+export const createUnit = async (data) => {
+  const { parentId } = data;
+
+  // If parentId exists → validate it
+  if (parentId) {
+    if (!mongoose.Types.ObjectId.isValid(parentId)) {
+      throw new Error("Invalid parent ID format");
+    }
+
+    const parent = await Unit.findById(parentId);
+    if (!parent) {
+      throw new Error("Parent unit not found");
+    }
   }
+
+  return await unitRepo.create(data);
+};
+
+
+// UPDATE UNIT
+export const updateUnit = async (id, data) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new Error("Invalid unit ID");
+  }
+
+  return await unitRepo.update(id, data);
+};
+
+
+// DELETE UNIT 
+export const deleteUnit = async (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new Error("Invalid unit ID");
+  }
+
+  const children = await Unit.findOne({ parentId: id });
+
+  if (children) {
+    throw new Error("Cannot delete unit with children");
+  }
+
   return await unitRepo.remove(id);
 };

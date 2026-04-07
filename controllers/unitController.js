@@ -1,9 +1,9 @@
-import {getHierarchyForUser, createUnit, updateUnit} from '../services/unitService.js';
-import unitRepo from '../repositories/unitRepository.js';
+import {getHierarchyForUser, createUnit, updateUnit, deleteUnit} from '../services/unitService.js';
 
 // Get the hierarchy based on the user's assigned unit (Access Control)
 export const getHierarchy = async (req, res) => {
   try {
+    
     if (!req.user || !req.user.unitId) {
       return res.status(401).json({ message: "No unit assigned to this user" });
     }
@@ -25,6 +25,13 @@ export const getHierarchy = async (req, res) => {
 // Create a new police unit
 const createUnitController = async (req, res) => {
   try {
+    // if (req.body.parentId) {
+    //   const parent = await Unit.findById(req.body.parentId)
+    //   if (!parent) {
+    //     return res.status(400).json({ error: "Invalid parent ID" })
+    //   }
+    // }
+
     const newUnit = await createUnit(req.body);
     return res.status(201).json(newUnit);
   } catch (error) {
@@ -38,17 +45,17 @@ const updateUnitController = async (req, res) => {
     const updated = await updateUnit(req.params.id, req.body);
     return res.status(200).json(updated);
   } catch (error) {
-    return res.status(400).json({ message: "Error updating unit", error: error.message });
+    return res.status(400).json({ message: error.message });
   }
 };
 
 // Delete a unit
 const deleteUnitController = async (req, res) => {
   try {
-    await unitRepo.remove(req.params.id);
+    await deleteUnit(req.params.id);
     return res.status(200).json({ message: "Unit deleted successfully" });
   } catch (error) {
-    return res.status(400).json({ message: "Error deleting unit", error: error.message });
+    return res.status(400).json({ message: error.message });
   }
 };
 
